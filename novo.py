@@ -24,6 +24,7 @@ nid = str(max([int(n['id']) for n in N if str(n['id']).isdigit()] + [30000]) + 1
 im = Image.open(a.foto).convert('RGB'); W, H = im.size; alvo = 16 / 9
 if W / H > alvo: nw = int(H * alvo); im = im.crop(((W - nw) // 2, 0, (W - nw) // 2 + nw, H))
 else: nh = int(W / alvo); top = max(0, min(H - nh, int(H * 0.30) - nh // 2)); im = im.crop((0, top, W, top + nh))
+os.makedirs(f'{R}/img', exist_ok=True)
 im.resize((1280, 720), Image.LANCZOS).save(f'{R}/img/{nid}.jpg', quality=85)
 t = open(a.texto, encoding='utf-8').read().strip()
 if not t.lstrip().startswith('<'):
