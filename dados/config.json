@@ -1,0 +1,23 @@
+{
+ "whatsapp": "",
+ "canal_whatsapp": "",
+ "bairros": [
+  "São Benedito",
+  "Palmital",
+  "Centro",
+  "Liberdade",
+  "Santa Rita",
+  "Duquesa",
+  "Conjunto Cristina",
+  "Bicas",
+  "Pinhões",
+  "Londrina",
+  "Asteca",
+  "Frimisa",
+  "São Cosme",
+  "Pedra Bonita",
+  "Outro bairro"
+ ],
+ "api": "https://script.google.com/macros/s/AKfycbxppRCv_ixFEEGQ-5CErQJUVKVE6WOfH1LWq8OF8FLA3OKSpMBLESZrXsJXPEZZrb76/exec",
+ "link_anuncie": "https://ig.me/m/portaluziense"
+}
