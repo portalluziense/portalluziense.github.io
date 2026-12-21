@@ -68,7 +68,7 @@ def rodape(pre=''):
 def pagina(nome, titulo, corpo, pre='', ativo='', desc='', img=''):
     og = f'<meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}">' + (f'<meta property="og:image" content="{SITE}/{img}">' if img else '')
     os.makedirs(os.path.dirname(f'{R}/{nome}') or R, exist_ok=True)
-    open(f'{R}/{nome}', 'w').write(f'<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">'
+    open(f'{R}/{nome}', 'w').write(f'<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{e(titulo)}</title><meta name="description" content="{e(desc)}">{og}<link rel="icon" href="{pre}favicon.png"><link rel="stylesheet" href="{pre}estilo.css"></head>'
         f'<body>{topo(pre, ativo)}{corpo}{rodape(pre)}</body></html>')
 
