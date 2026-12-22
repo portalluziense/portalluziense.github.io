@@ -38,7 +38,7 @@ def topo(pre='', ativo=''):
     return f"""<div class="top"><div class="w"><div class="vivo"><i></i>Tempo real</div><div>Santa Luzia, MG · {DIAS[hoje.weekday()]}, {hoje.day} de {MESES[hoje.month-1]} de {hoje.year}</div>
 <div class="dir">{f'<a class="bt bt-wa" href="{CFG["canal_whatsapp"]}">Canal no WhatsApp</a>' if CFG.get('canal_whatsapp') else ''}<a class="bt bt-den" href="{pre}denuncia.html">Faça sua denúncia</a></div></div></div>
 <div class="hd"><div class="w"><span class="ic l">☰ Menu</span><a href="{pre}index.html"><img src="{pre}logo.png" alt="Portal Luziense"></a><span class="ic r">Buscar ⌕</span></div></div>
-<div class="nav"><div class="w">{nav}</div></div><div class="ticker"><div class="w"><b>AGORA</b><span>{tk}</span></div></div>"""
+<div class="nav"><div class="w">{nav}</div></div><div class="ticker"><div class="w"><b>AGORA</b><span>{tk or 'Portal Luziense: as notícias de Santa Luzia em tempo real'}</span></div></div>"""
 
 def ad(): return f'<div class="ad"><div><small>PUBLICIDADE</small>Anuncie no Portal Luziense<a href="{wa("Quero anunciar no Portal Luziense")}"><span>Fale com a gente</span></a></div></div>'
 def adq(): return f'<div class="adq"><small>PUBLICIDADE</small>Sua marca para<br>toda Santa Luzia<a href="{wa("Quero anunciar no Portal Luziense")}"><span>Anuncie</span></a></div>'
@@ -53,7 +53,9 @@ def sec(cat, pre='', n=4):
     return f'<section class="sec" style="--c:{cor}"><div class="st"><img src="{pre}icones/{ic}.png" alt=""><h2>{nome}</h2><a class="mais" href="{pre}{cat}.html">Ver tudo</a></div><div class="g4">{"".join(card(x, pre) for x in L)}</div></section>'
 
 def lidas(pre=''):
-    L = (por('santa-luzia') + N)[:5]
+    L = list(dict.fromkeys(id(x) for x in []))  # placeholder
+    L = (por('santa-luzia') + [n for n in N if n['editoria'] != 'santa-luzia'])[:5]
+    if not L: return ''
     return '<div class="lidas"><h3>Mais lidas</h3>' + ''.join(f'<a href="{url(x, pre)}"><b>{i}</b>{e(x["titulo"])}</a>' for i, x in enumerate(L, 1)) + '</div>'
 
 def rodape(pre=''):
@@ -66,31 +68,39 @@ def rodape(pre=''):
 def pagina(nome, titulo, corpo, pre='', ativo='', desc='', img=''):
     og = f'<meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}">' + (f'<meta property="og:image" content="{SITE}/{img}">' if img else '')
     os.makedirs(os.path.dirname(f'{R}/{nome}') or R, exist_ok=True)
-    open(f'{R}/{nome}', 'w').write(f'<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">'
+    open(f'{R}/{nome}', 'w').write(f'<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{e(titulo)}</title><meta name="description" content="{e(desc)}">{og}<link rel="icon" href="{pre}favicon.png"><link rel="stylesheet" href="{pre}estilo.css"></head>'
         f'<body>{topo(pre, ativo)}{corpo}{rodape(pre)}</body></html>')
 
 # ---------- HOME ----------
 SL = por('santa-luzia')
-h, lado = SL[0], SL[1]
-hero = f"""<div class="hero"><div><div class="ed">Santa Luzia</div><a href="{url(h)}"><h1>{e(h['titulo'])}</h1></a><p class="fina">{e(fina(h))}</p>
-<ul class="bul">{''.join(f'<li><a href="{url(x)}">{e(x["titulo"])}</a></li>' for x in SL[2:5])}</ul></div>
-<a href="{url(h)}"><img class="ph big" src="{h['foto']}" alt=""></a><a class="lado" href="{url(lado)}"><img class="ph" src="{lado['foto']}" alt=""><div class="ed">Santa Luzia</div><h3>{e(lado['titulo'])}</h3></a></div>"""
-linha4 = '<div class="g4">' + ''.join(card(x, '', [y]) for x, y in zip(SL[5:9], (SL[9:] + SL[2:])[:4])) + '</div>'
-ult = ''.join(f'<a href="{url(x)}"><span class="h">{hora(x)}</span><div><div class="ed">{ed(x)}</div><h4>{e(x["titulo"])}</h4></div><img class="ph" src="{x["foto"]}" alt=""></a>' for x in N[:6])
-duo = f'<section class="sec"><div class="duo"><div><div class="st"><img src="icones/ultimas.png" alt=""><h2>Últimas notícias</h2><a class="mais" href="ultimas.html">Tempo real</a></div><div class="lista">{ult}</div></div><div>{lidas()}{adq()}</div></div></section>'
-E3 = por('esporte')
-mini = ''.join(f'<a href="{url(x)}"><img class="ph" src="{x["foto"]}" alt=""><h4>{e(x["titulo"])}</h4></a>' for x in E3[3:7])
-esp = (f'<section class="sec" style="--c:#15803d"><div class="st"><img src="icones/esporte.png" alt=""><h2>Esporte</h2><a class="mais" href="esporte.html">Ver tudo</a></div>'
-       f'<div class="g3">{"".join(card(x) for x in E3[:3])}</div><div class="mini">{mini}</div></section>') if E3 else ''
+P = SL + [n for n in N if n not in SL]   # Santa Luzia primeiro, depois o resto
 cta = '<div class="cta"><div><h2>Viu algo errado no seu bairro?</h2><p>Buraco, mato, esgoto, iluminação, falta de remédio: conte para o Portal Luziense. A gente apura e cobra.</p></div><div class="bs"><a class="b1" href="denuncia.html">Fazer denúncia</a><a class="b2" href="mural.html">Ver mural de denúncias</a></div></div>'
 wab = f'<div class="wa"><div><h3>Receba as notícias de Santa Luzia antes de todo mundo</h3><p>Entre no canal do Portal Luziense no WhatsApp. É grátis.</p></div><a href="{CFG.get("canal_whatsapp") or "#"}">Entrar no canal</a></div>'
-corpo = f'<div class="w">{ad()}{hero}{linha4}{duo}{sec("politica")}{esp}{ad()}{sec("cultura")}{sec("regiao-metropolitana")}{cta}{sec("minas-gerais")}{sec("negocios")}{sec("mundo")}{wab if CFG.get("canal_whatsapp") else ""}</div>'
+if not P:
+    hero = '<div class="vazio"><div class="ed">Portal Luziense</div><h1>As notícias de Santa Luzia, em tempo real</h1><p>Em instantes, as primeiras notícias do Portal Luziense aparecem aqui. Viu algo errado no seu bairro? Conte pra gente.</p><a class="b1" href="denuncia.html">Fazer denúncia</a></div>'
+    corpo = f'<div class="w">{ad()}{hero}{cta}</div>'
+else:
+    h = P[0]; lados = P[1:3]
+    lado_html = '<div class="lados">' + ''.join(f'<a class="lado" href="{url(x)}"><img class="ph" src="{x["foto"]}" alt=""><div class="ed">{ed(x)}</div><h3>{e(x["titulo"])}</h3></a>' for x in lados) + '</div>'
+    hero = (f'<div class="hero"><div><div class="ed">{ed(h)}</div><a href="{url(h)}"><h1>{e(h["titulo"])}</h1></a><p class="fina">{e(fina(h))}</p>'
+            f'<ul class="bul">{"".join(f"<li><a href={chr(34)}{url(x)}{chr(34)}>{e(x[chr(116)+chr(105)+chr(116)+chr(117)+chr(108)+chr(111)])}</a></li>" for x in P[3:6])}</ul></div>'
+            f'<a href="{url(h)}"><img class="ph big" src="{h["foto"]}" alt=""></a>{lado_html}</div>')
+    resto = P[6:10]
+    linha4 = ('<div class="g4">' + ''.join(card(x) for x in resto) + '</div>') if resto else ''
+    ult = ''.join(f'<a href="{url(x)}"><span class="h">{hora(x)}</span><div><div class="ed">{ed(x)}</div><h4>{e(x["titulo"])}</h4></div><img class="ph" src="{x["foto"]}" alt=""></a>' for x in N[:6])
+    duo = f'<section class="sec"><div class="duo"><div><div class="st"><img src="icones/ultimas.png" alt=""><h2>Últimas notícias</h2><a class="mais" href="ultimas.html">Tempo real</a></div><div class="lista">{ult}</div></div><div>{lidas()}{adq()}</div></div></section>'
+    E3 = por('esporte')
+    mini = ''.join(f'<a href="{url(x)}"><img class="ph" src="{x["foto"]}" alt=""><h4>{e(x["titulo"])}</h4></a>' for x in E3[3:7])
+    esp = (f'<section class="sec" style="--c:#15803d"><div class="st"><img src="icones/esporte.png" alt=""><h2>Esporte</h2><a class="mais" href="esporte.html">Ver tudo</a></div>'
+           f'<div class="g3">{"".join(card(x) for x in E3[:3])}</div><div class="mini">{mini}</div></section>') if E3 else ''
+    corpo = f'<div class="w">{ad()}{hero}{linha4}{duo}{sec("politica")}{esp}{ad()}{sec("cultura")}{sec("regiao-metropolitana")}{cta}{sec("minas-gerais")}{sec("negocios")}{sec("mundo")}{wab if CFG.get("canal_whatsapp") else ""}</div>'
 pagina('index.html', 'Portal Luziense | Notícias de Santa Luzia em tempo real', corpo, desc='Notícias de Santa Luzia, MG, em tempo real. Denúncias, política, esporte, cultura e região.')
 
 # ---------- EDITORIAS ----------
 def lista_pg(nome_arq, titulo, L, ic, cor, ativo):
     itens = ''.join(f'<a href="{url(x)}"><span class="h">{quando(x)[:5]}</span><div><div class="ed">{ed(x)}</div><h4>{e(x["titulo"])}</h4></div><img class="ph" src="{x["foto"]}" alt=""></a>' for x in L)
+    itens = itens or '<p class="semnada">Em breve, as notícias desta editoria aparecem aqui.</p>'
     corpo = f'<div class="w">{ad()}<section class="sec" style="--c:{cor}"><div class="duo"><div><div class="st"><img src="icones/{ic}.png" alt=""><h2>{titulo}</h2></div><div class="lista">{itens}</div></div><div>{lidas()}{adq()}</div></div></section></div>'
     pagina(nome_arq, f'{titulo} | Portal Luziense', corpo, ativo=ativo, desc=f'Notícias de {titulo} no Portal Luziense.')
 for cat, (nome, ic, cor) in ED.items(): lista_pg(f'{cat}.html', nome, por(cat), ic, cor, nome)
@@ -156,7 +166,7 @@ fil = ''.join(f'<a href="#" data-f="{s}" class="{"sel" if s=="Todas" else ""}">{
 corpo_mu = f"""<div class="dh"><div class="w"><div><div class="ed" style="color:#9cc0ff;margin:0 0 8px">MURAL DE DENÚNCIAS</div><h1>O que Santa Luzia está cobrando</h1>
 <p>As denúncias publicadas pelo Portal Luziense, bairro por bairro, com a situação de cada uma.</p></div>
 <div class="num"><div><b>{len(DEN)}</b><span>publicadas</span></div><div><b>{sum(1 for d in DEN if d['status']=='Resolvida')}</b><span>resolvidas</span></div><div><b>{len(set(d['bairro'] for d in DEN))}</b><span>bairros</span></div><div><b>1 min</b><span>para denunciar</span></div></div></div></div>
-<div class="w"><div class="fil"><div class="chips" id="fil">{fil}</div><a href="denuncia.html" style="margin-left:auto;background:var(--azul);color:#fff;padding:11px 18px;border-radius:22px;font-weight:700;font-size:14px">+ Fazer denúncia</a></div><div class="mg">{cards}</div></div>
+<div class="w"><div class="fil"><div class="chips" id="fil">{fil}</div><a href="denuncia.html" style="margin-left:auto;background:var(--azul);color:#fff;padding:11px 18px;border-radius:22px;font-weight:700;font-size:14px">+ Fazer denúncia</a></div><div class="mg">{cards or '<p class="semnada">Nenhuma denúncia publicada ainda. <a href="denuncia.html">Seja o primeiro a denunciar</a>.</p>'}</div></div>
 <script>document.querySelectorAll('#fil a').forEach(function(a){{a.onclick=function(ev){{ev.preventDefault();document.querySelectorAll('#fil a').forEach(function(x){{x.classList.remove('sel')}});a.classList.add('sel');var f=a.dataset.f;
 document.querySelectorAll('.mc').forEach(function(c){{c.style.display=(f=='Todas'||c.dataset.s==f)?'':'none'}})}}}})</script>"""
 pagina('mural.html', 'Mural de denúncias | Portal Luziense', corpo_mu, ativo='Denúncias', desc='As denúncias de Santa Luzia publicadas pelo Portal Luziense.')
